@@ -1,0 +1,16 @@
+[gd_scene format=3 load_steps=2]
+
+[ext_resource type="Script" path="res://scripts/track_shutoku.gd" id="1_track_script"]
+
+[node name="TrackShutoku" type="Node3D"]
+script = ExtResource("1_track_script")
+
+[node name="MoonDirectionalLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.269398, 0.506441, 0, 0.882948, 0.469472, -0.573576, -0.384569, 0.723268, 0, 48, 0)
+light_color = Color(0.58, 0.68, 0.88, 1)
+light_energy = 0.38
+shadow_enabled = true
+shadow_blur = 2.2
+directional_shadow_max_distance = 220.0
+
+[node name="ExternalTrackGLBSlot" type="Node3D" parent="."]

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+	<title>ACAI Racing</title>
+	<style>
+		html, body, #canvas {
+			margin: 0;
+			padding: 0;
+			border: 0;
+		}
+		body {
+			color: #f2f4f8;
+			background: radial-gradient(circle at 50% 35%, #161822 0%, #07080d 72%, #040508 100%);
+			overflow: hidden;
+			touch-action: none;
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+		}
+		#canvas {
+			display: block;
+			width: 100vw;
+			height: 100vh;
+		}
+		#canvas:focus {
+			outline: none;
+		}
+		#status {
+			position: fixed;
+			inset: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 16px;
+			background: radial-gradient(circle at 50% 35%, #161822 0%, #07080d 75%);
+			z-index: 10;
+			transition: opacity 0.35s ease;
+		}
+		#status.hidden {
+			opacity: 0;
+			pointer-events: none;
+		}
+		.brand-title {
+			font-size: clamp(28px, 5vw, 48px);
+			font-weight: 800;
+			letter-spacing: 0.14em;
+			color: #ffdf9e;
+			text-shadow: 0 0 28px rgba(255, 196, 94, 0.35);
+		}
+		.brand-sub {
+			font-size: 13px;
+			letter-spacing: 0.22em;
+			color: #9aa4b6;
+			text-transform: uppercase;
+		}
+		.progress-track {
+			width: min(420px, 82vw);
+			height: 10px;
+			background: rgba(255, 255, 255, 0.10);
+			border: 1px solid rgba(255, 223, 158, 0.25);
+			border-radius: 999px;
+			overflow: hidden;
+		}
+		#status-progress {
+			width: 0%;
+			height: 100%;
+			background: linear-gradient(90deg, #ff9a3c 0%, #ffdf9e 100%);
+			box-shadow: 0 0 16px rgba(255, 196, 94, 0.55);
+			transition: width 0.12s linear;
+		}
+		#status-text {
+			font-size: 13px;
+			color: #cbd3e0;
+			letter-spacing: 0.04em;
+		}
+		#status-notice {
+			display: none;
+			max-width: 520px;
+			padding: 14px 18px;
+			border-radius: 8px;
+			background: rgba(180, 38, 38, 0.24);
+			border: 1px solid rgba(255, 96, 96, 0.55);
+			color: #ffd4d4;
+			font-size: 14px;
+			line-height: 1.45;
+			text-align: center;
+		}
+		.controls-hint {
+			margin-top: 10px;
+			font-size: 12px;
+			color: #7c879c;
+			text-align: center;
+		}
+	</style>
+	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+	<canvas id="canvas">
+		Your browser does not support HTML5 canvas.
+	</canvas>
+
+	<div id="status">
+		<div class="brand-title">ACAI RACING</div>
+		<div class="brand-sub">Shutoku C1 Expressway &bull; Web Edition</div>
+		<div class="progress-track">
+			<div id="status-progress"></div>
+		</div>
+		<div id="status-text">Initializing WebGL2 engine...</div>
+		<div id="status-notice"></div>
+		<div class="controls-hint">WASD / Arrows: Drive &bull; Space: Handbrake &bull; C: Camera &bull; T: Time of Day &bull; Esc: Pause</div>
+	</div>
+
+	<script src="index.js"></script>
+	<script>
+		const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":83248328,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+		const engine = new Engine(GODOT_CONFIG);
+
+		(function () {
+			const statusOverlay = document.getElementById('status');
+			const statusProgress = document.getElementById('status-progress');
+			const statusText = document.getElementById('status-text');
+			const statusNotice = document.getElementById('status-notice');
+
+			function showError(msg) {
+				statusNotice.style.display = 'block';
+				statusNotice.textContent = msg;
+				statusText.textContent = 'Launch failed';
+			}
+
+			const missing = Engine.getMissingFeatures({ threads: false });
+			if (missing.length !== 0) {
+				showError('Missing browser features: ' + missing.join(', ') + '. Please use a modern WebGL2 browser.');
+				return;
+			}
+
+			engine.startGame({
+				onProgress: function (current, total) {
+					if (current > 0 && total > 0) {
+						const pct = Math.min(100, Math.round((current / total) * 100));
+						statusProgress.style.width = pct + '%';
+						const curMB = (current / (1024 * 1024)).toFixed(1);
+						const totMB = (total / (1024 * 1024)).toFixed(1);
+						statusText.textContent = `Loading assets: ${curMB} / ${totMB} MB (${pct}%)`;
+					} else {
+						statusText.textContent = 'Starting WebGL2 engine...';
+					}
+				},
+			}).then(() => {
+				statusProgress.style.width = '100%';
+				statusText.textContent = 'Ready!';
+				statusOverlay.classList.add('hidden');
+				setTimeout(() => { statusOverlay.style.display = 'none'; }, 400);
+			}, (err) => {
+				console.error(err);
+				showError(err instanceof Error ? err.message : String(err));
+			});
+		})();
+	</script>
+</body>
+</html>
+

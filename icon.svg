@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="22" fill="#ffffff"/>
+  <g fill="#000000">
+    <!-- Bold apex racing wedge / sleek supercar silhouette -->
+    <path d="M64 16 L104 96 L84 96 L75 77 L53 77 L44 96 L24 96 Z M64 41 L57 62 L71 62 Z"/>
+    <!-- Twin speed-line / track bars -->
+    <rect x="22" y="104" width="84" height="8" rx="4"/>
+  </g>
+</svg>

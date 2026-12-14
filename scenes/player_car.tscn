@@ -1,0 +1,349 @@
+[gd_scene format=3 load_steps=28]
+
+[ext_resource type="Script" path="res://scripts/car_controller.gd" id="1_car_script"]
+[ext_resource type="Script" path="res://scripts/chase_camera.gd" id="2_cam_script"]
+[ext_resource type="Shader" path="res://shaders/car_clearcoat.gdshader" id="3_clearcoat"]
+[ext_resource type="Shader" path="res://shaders/headlight_refractor.gdshader" id="4_headlight_shader"]
+[ext_resource type="Script" path="res://scripts/engine_audio.gd" id="5_engine_audio"]
+[ext_resource type="Script" path="res://scripts/car_vfx.gd" id="6_car_vfx"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chassis"]
+size = Vector3(1.72, 0.68, 4.38)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_midnight_purple"]
+render_priority = 0
+shader = ExtResource("3_clearcoat")
+shader_parameter/base_albedo = Color(0.106, 0.043, 0.18, 1)
+shader_parameter/pearl_shift_color = Color(0.27, 0.06, 0.23, 1)
+shader_parameter/pearl_fresnel_power = 3.2
+shader_parameter/metallic_value = 0.88
+shader_parameter/base_roughness = 0.22
+shader_parameter/specular_level = 0.65
+shader_parameter/clearcoat_level = 1.0
+shader_parameter/clearcoat_roughness_value = 0.05
+shader_parameter/flake_scale = 1350.0
+shader_parameter/flake_normal_strength = 0.08
+shader_parameter/flake_sparkle_boost = 0.12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trim"]
+albedo_color = Color(0.055, 0.058, 0.065, 1)
+metallic = 0.2
+roughness = 0.58
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glass"]
+albedo_color = Color(0.03, 0.035, 0.05, 1)
+metallic = 0.1
+roughness = 0.04
+clearcoat_enabled = true
+clearcoat = 1.0
+clearcoat_roughness = 0.02
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_headlight_jdm"]
+render_priority = 0
+shader = ExtResource("4_headlight_shader")
+shader_parameter/lens_tint = Color(0.84, 0.89, 0.96, 1)
+shader_parameter/housing_chrome_color = Color(0.16, 0.18, 0.22, 1)
+shader_parameter/bulb_emission_color = Color(1, 0.9, 0.72, 1)
+shader_parameter/emission_energy = 5.5
+shader_parameter/flute_rib_count = 36.0
+shader_parameter/horizontal_cell_count = 4.0
+shader_parameter/flute_normal_strength = 0.78
+shader_parameter/parallax_depth = 0.13
+shader_parameter/refraction_scatter = 0.08
+shader_parameter/fresnel_power = 3.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_taillight_jdm"]
+render_priority = 0
+shader = ExtResource("4_headlight_shader")
+shader_parameter/lens_tint = Color(0.55, 0.04, 0.05, 1)
+shader_parameter/housing_chrome_color = Color(0.22, 0.02, 0.02, 1)
+shader_parameter/bulb_emission_color = Color(1, 0.08, 0.05, 1)
+shader_parameter/emission_energy = 1.4
+shader_parameter/flute_rib_count = 44.0
+shader_parameter/horizontal_cell_count = 3.0
+shader_parameter/flute_normal_strength = 0.72
+shader_parameter/parallax_depth = 0.11
+shader_parameter/refraction_scatter = 0.07
+shader_parameter/fresnel_power = 3.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_exhaust"]
+albedo_color = Color(0.7, 0.74, 0.8, 1)
+metallic = 0.95
+roughness = 0.18
+
+[sub_resource type="BoxMesh" id="BoxMesh_lower_body"]
+size = Vector3(1.76, 0.48, 4.44)
+
+[sub_resource type="BoxMesh" id="BoxMesh_splitter"]
+size = Vector3(1.78, 0.1, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hood"]
+size = Vector3(1.66, 0.14, 1.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cabin"]
+size = Vector3(1.44, 0.4, 1.92)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof"]
+size = Vector3(1.36, 0.07, 1.38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trunk"]
+size = Vector3(1.68, 0.14, 0.98)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing"]
+size = Vector3(1.62, 0.05, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing_upright"]
+size = Vector3(0.06, 0.16, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_headlight"]
+size = Vector3(0.44, 0.15, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_taillight"]
+size = Vector3(1.56, 0.15, 0.06)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_exhaust"]
+top_radius = 0.065
+bottom_radius = 0.075
+height = 0.28
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tire"]
+albedo_color = Color(0.065, 0.068, 0.075, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rim"]
+albedo_color = Color(0.56, 0.45, 0.25, 1)
+metallic = 0.88
+roughness = 0.26
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tire"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.24
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rim"]
+top_radius = 0.21
+bottom_radius = 0.21
+height = 0.255
+radial_segments = 16
+
+[node name="PlayerCar" type="VehicleBody3D"]
+collision_layer = 2
+collision_mask = 5
+mass = 1250.0
+center_of_mass_mode = 1
+center_of_mass = Vector3(0, -0.32, -0.18)
+continuous_cd = true
+script = ExtResource("1_car_script")
+
+[node name="ChassisCollider" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, 0)
+shape = SubResource("BoxShape3D_chassis")
+
+[node name="ExternalCarGLBSlot" type="Node3D" parent="."]
+
+[node name="BodyVisuals" type="Node3D" parent="."]
+
+[node name="LowerBody" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
+material_override = SubResource("ShaderMaterial_midnight_purple")
+mesh = SubResource("BoxMesh_lower_body")
+
+[node name="FrontNoseSplitter" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 2.02)
+material_override = SubResource("StandardMaterial3D_trim")
+mesh = SubResource("BoxMesh_splitter")
+
+[node name="HoodPanel" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 0.99863, -0.052336, 0, 0.052336, 0.99863, 0, 0.78, 1.38)
+material_override = SubResource("ShaderMaterial_midnight_purple")
+mesh = SubResource("BoxMesh_hood")
+
+[node name="CabinGlass" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.96, -0.18)
+material_override = SubResource("StandardMaterial3D_glass")
+mesh = SubResource("BoxMesh_cabin")
+
+[node name="RoofPanel" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, -0.2)
+material_override = SubResource("ShaderMaterial_midnight_purple")
+mesh = SubResource("BoxMesh_roof")
+
+[node name="RearTrunkDeck" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, -1.68)
+material_override = SubResource("ShaderMaterial_midnight_purple")
+mesh = SubResource("BoxMesh_trunk")
+
+[node name="RearSpoilerWing" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -2.06)
+material_override = SubResource("ShaderMaterial_midnight_purple")
+mesh = SubResource("BoxMesh_wing")
+
+[node name="SpoilerUprightL" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.56, 0.86, -2.06)
+material_override = SubResource("StandardMaterial3D_trim")
+mesh = SubResource("BoxMesh_wing_upright")
+
+[node name="SpoilerUprightR" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 0.86, -2.06)
+material_override = SubResource("StandardMaterial3D_trim")
+mesh = SubResource("BoxMesh_wing_upright")
+
+[node name="HeadlightLensLeft" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 0.56, 2.21)
+material_override = SubResource("ShaderMaterial_headlight_jdm")
+mesh = SubResource("BoxMesh_headlight")
+
+[node name="HeadlightLensRight" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54, 0.56, 2.21)
+material_override = SubResource("ShaderMaterial_headlight_jdm")
+mesh = SubResource("BoxMesh_headlight")
+
+[node name="TaillightPanel" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62, -2.21)
+material_override = SubResource("ShaderMaterial_taillight_jdm")
+mesh = SubResource("BoxMesh_taillight")
+
+[node name="ExhaustCanister" type="MeshInstance3D" parent="BodyVisuals"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.52, 0.28, -2.22)
+material_override = SubResource("StandardMaterial3D_exhaust")
+mesh = SubResource("CylinderMesh_exhaust")
+
+[node name="HeadlightLeft" type="SpotLight3D" parent="."]
+transform = Transform3D(-1, 0, -8.74228e-08, 6.09822e-09, 0.997564, -0.0697565, 8.72098e-08, -0.0697565, -0.997564, 0.54, 0.56, 2.26)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 4.8
+light_volumetric_fog_energy = 1.6
+shadow_enabled = true
+spot_range = 85.0
+spot_attenuation = 1.1
+spot_angle = 36.0
+spot_angle_attenuation = 0.65
+
+[node name="HeadlightRight" type="SpotLight3D" parent="."]
+transform = Transform3D(-1, 0, -8.74228e-08, 6.09822e-09, 0.997564, -0.0697565, 8.72098e-08, -0.0697565, -0.997564, -0.54, 0.56, 2.26)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 4.8
+light_volumetric_fog_energy = 1.6
+shadow_enabled = true
+spot_range = 85.0
+spot_attenuation = 1.1
+spot_angle = 36.0
+spot_angle_attenuation = 0.65
+
+[node name="WheelFL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.34, 1.28)
+use_as_steering = true
+wheel_roll_influence = 0.12
+wheel_radius = 0.32
+wheel_rest_length = 0.14
+wheel_friction_slip = 3.35
+suspension_travel = 0.14
+suspension_stiffness = 58.0
+suspension_max_force = 14000.0
+damping_compression = 4.2
+damping_relaxation = 5.4
+
+[node name="WheelGLBSlot" type="Node3D" parent="WheelFL"]
+
+[node name="TireMesh" type="MeshInstance3D" parent="WheelFL"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_tire")
+mesh = SubResource("CylinderMesh_tire")
+
+[node name="RimMesh" type="MeshInstance3D" parent="WheelFL"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_rim")
+mesh = SubResource("CylinderMesh_rim")
+
+[node name="WheelFR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 0.34, 1.28)
+use_as_steering = true
+wheel_roll_influence = 0.12
+wheel_radius = 0.32
+wheel_rest_length = 0.14
+wheel_friction_slip = 3.35
+suspension_travel = 0.14
+suspension_stiffness = 58.0
+suspension_max_force = 14000.0
+damping_compression = 4.2
+damping_relaxation = 5.4
+
+[node name="WheelGLBSlot" type="Node3D" parent="WheelFR"]
+
+[node name="TireMesh" type="MeshInstance3D" parent="WheelFR"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_tire")
+mesh = SubResource("CylinderMesh_tire")
+
+[node name="RimMesh" type="MeshInstance3D" parent="WheelFR"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_rim")
+mesh = SubResource("CylinderMesh_rim")
+
+[node name="WheelRL" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.34, -1.24)
+use_as_traction = true
+wheel_roll_influence = 0.12
+wheel_radius = 0.32
+wheel_rest_length = 0.14
+wheel_friction_slip = 3.2
+suspension_travel = 0.14
+suspension_stiffness = 58.0
+suspension_max_force = 14000.0
+damping_compression = 4.2
+damping_relaxation = 5.4
+
+[node name="WheelGLBSlot" type="Node3D" parent="WheelRL"]
+
+[node name="TireMesh" type="MeshInstance3D" parent="WheelRL"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_tire")
+mesh = SubResource("CylinderMesh_tire")
+
+[node name="RimMesh" type="MeshInstance3D" parent="WheelRL"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_rim")
+mesh = SubResource("CylinderMesh_rim")
+
+[node name="WheelRR" type="VehicleWheel3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 0.34, -1.24)
+use_as_traction = true
+wheel_roll_influence = 0.12
+wheel_radius = 0.32
+wheel_rest_length = 0.14
+wheel_friction_slip = 3.2
+suspension_travel = 0.14
+suspension_stiffness = 58.0
+suspension_max_force = 14000.0
+damping_compression = 4.2
+damping_relaxation = 5.4
+
+[node name="WheelGLBSlot" type="Node3D" parent="WheelRR"]
+
+[node name="TireMesh" type="MeshInstance3D" parent="WheelRR"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_tire")
+mesh = SubResource("CylinderMesh_tire")
+
+[node name="RimMesh" type="MeshInstance3D" parent="WheelRR"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_rim")
+mesh = SubResource("CylinderMesh_rim")
+
+[node name="ChaseCamera" type="Camera3D" parent="."]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 1.16, -4.35)
+fov = 65.0
+near = 0.1
+far = 900.0
+current = true
+script = ExtResource("2_cam_script")
+target_car_path = NodePath("..")
+
+[node name="EngineAudio" type="AudioStreamPlayer" parent="."]
+script = ExtResource("5_engine_audio")
+target_car_path = NodePath("..")
+
+[node name="CarVFX" type="Node3D" parent="."]
+script = ExtResource("6_car_vfx")
+target_car_path = NodePath("..")

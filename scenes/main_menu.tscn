@@ -1,0 +1,92 @@
+[gd_scene format=3 load_steps=10]
+
+[ext_resource type="PackedScene" path="res://scenes/track_shutoku.tscn" id="1_track"]
+[ext_resource type="PackedScene" path="res://scenes/player_car.tscn" id="2_car"]
+[ext_resource type="Script" path="res://scripts/time_of_day_controller.gd" id="3_tod"]
+[ext_resource type="Script" path="res://scripts/main_menu.gd" id="4_menu"]
+[ext_resource type="Script" path="res://scripts/tokyo_environment.gd" id="5_tokyo_env"]
+[ext_resource type="Script" path="res://scripts/tokyo_open_world.gd" id="6_open_world"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_menu_02am"]
+sky_top_color = Color(0.0235, 0.0275, 0.0392, 1)
+sky_horizon_color = Color(0.056, 0.051, 0.043, 1)
+sky_curve = 0.07
+sky_energy_multiplier = 0.28
+ground_bottom_color = Color(0.014, 0.014, 0.016, 1)
+ground_horizon_color = Color(0.036, 0.033, 0.028, 1)
+ground_curve = 0.06
+sun_angle_max = 6.0
+sun_curve = 0.15
+
+[sub_resource type="Sky" id="Sky_menu_02am"]
+sky_material = SubResource("ProceduralSkyMaterial_menu_02am")
+
+[sub_resource type="Environment" id="Environment_menu_night"]
+background_mode = 2
+sky = SubResource("Sky_menu_02am")
+ambient_light_source = 2
+ambient_light_color = Color(0.024, 0.024, 0.028, 1)
+ambient_light_sky_contribution = 0.18
+ambient_light_energy = 0.28
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_exposure = 1.24
+tonemap_white = 6.0
+ssr_enabled = false
+ssao_enabled = true
+ssao_radius = 1.15
+ssao_intensity = 2.1
+ssao_power = 1.45
+ssao_detail = 0.9
+ssao_light_affect = 0.15
+ssil_enabled = true
+ssil_radius = 3.5
+ssil_intensity = 0.85
+glow_enabled = true
+glow_intensity = 0.44
+glow_strength = 0.85
+glow_bloom = 0.08
+glow_hdr_threshold = 1.25
+glow_hdr_scale = 1.6
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0036
+volumetric_fog_albedo = Color(0.18, 0.17, 0.15, 1)
+volumetric_fog_anisotropy = 0.52
+volumetric_fog_length = 140.0
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.22
+adjustment_saturation = 0.98
+
+[node name="MainMenu" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_menu_night")
+
+[node name="TrackShutoku" parent="." instance=ExtResource("1_track")]
+
+[node name="PlayerCar" parent="." instance=ExtResource("2_car")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0.45, -360)
+
+[node name="TimeOfDay" type="Node" parent="."]
+script = ExtResource("3_tod")
+
+[node name="TokyoEnvironment" type="Node3D" parent="."]
+script = ExtResource("5_tokyo_env")
+
+[node name="TokyoOpenWorld" type="Node3D" parent="."]
+script = ExtResource("6_open_world")
+
+[node name="MenuPreviewCamera" type="Camera3D" parent="."]
+fov = 52.0
+far = 900.0
+current = true
+
+[node name="MenuUI" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_menu")
